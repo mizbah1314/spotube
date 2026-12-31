@@ -26,6 +26,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -64,6 +69,7 @@ import org.spotube.spotube.core.ui.component.LocalAnimatedVisibilityScope
 import org.spotube.spotube.core.ui.component.LocalSharedTransitionScope
 import org.spotube.spotube.core.ui.component.sharedElementOrNone
 import org.spotube.spotube.core.ui.misc.TextWithShimmer
+import org.spotube.spotube.core.ui.theming.ForkStyle
 import org.spotube.spotube.core.ui.misc.shimmerApply
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxAddSquare
@@ -207,13 +213,22 @@ fun PlayableCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(artworkTheme.shape)
+                        .clip(ForkStyle.CardArtworkShape)
                         .sharedElementOrNone(
                             key = sharedElementKey,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope
                         ),
-                    shape = artworkTheme.shape
+                    shape = ForkStyle.CardArtworkShape
+                )
+
+                // Gradient scrim along the artwork's bottom edge (fork Phase 2).
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .clip(ForkStyle.CardArtworkShape)
+                        .background(ForkStyle.ArtworkScrimBrush)
                 )
 
                 if (onPlay != null || onAddToQueue != null)
@@ -224,8 +239,9 @@ fun PlayableCard(
                         this@Column.AnimatedVisibility(
                             visible = highlighted || touchInput || (isPlaying && onPlay != null) ||
                                 playLoading || addToQueueLoading,
-                            enter = fadeIn(),
-                            exit = fadeOut()
+                            // Play/add slide up on hover; touch/playing visibility unchanged.
+                            enter = slideInVertically(spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) { it / 2 } + fadeIn(),
+                            exit = slideOutVertically { it / 2 } + fadeOut()
                         ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,

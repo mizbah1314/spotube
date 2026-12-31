@@ -51,12 +51,18 @@ import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.spotube.spotube.core.ui.misc.TextWithShimmer
+import org.spotube.spotube.core.ui.theming.ForkStyle
+import org.spotube.spotube.core.ui.theming.forkGlassBrush
 import org.spotube.spotube.core.ui.misc.shimmerApply
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxAddSquare
@@ -161,7 +167,13 @@ fun CollectionDetails(
         }
 
         val actions = @Composable {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(ForkStyle.PillShape)
+                    .background(forkGlassBrush())
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
                 MillenniumIconButton(
                     onClick = onAddToQueue,
                     loading = isAddToQueueLoading,
@@ -245,8 +257,14 @@ fun CollectionDetails(
         val artwork = @Composable {
             Box(
                 modifier = Modifier
-                    .size(if (isCompact) look.compactArtworkSize else look.artworkSize)
-                    .clip(artworkShape ?: look.artworkShape)
+                    .size(
+                        if (isCompact) {
+                            maxOf(look.compactArtworkSize, ForkStyle.CollectionCompactArtworkSize)
+                        } else {
+                            maxOf(look.artworkSize, ForkStyle.CollectionArtworkSize)
+                        }
+                    )
+                    .clip(artworkShape ?: ForkStyle.ArtworkShape)
                     .sharedElementOrNone(
                         key = sharedElementKey,
                         sharedTransitionScope = sharedTransitionScope,
@@ -283,7 +301,8 @@ fun CollectionDetails(
             Column {
                 TextWithShimmer(
                     text = title,
-                    style = if (isCompact) look.compactTitleStyle else look.titleStyle,
+                    style = (if (isCompact) look.compactTitleStyle else AppTheme.typography.displaySmall)
+                        .copy(brush = ForkStyle.AccentGradient, fontWeight = FontWeight.ExtraBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
 
@@ -302,6 +321,30 @@ fun CollectionDetails(
                 .fillMaxWidth()
                 .padding(vertical = look.outerPadding),
             contentPadding = PaddingValues(0.dp)) {
+          Box(modifier = Modifier.fillMaxWidth().clip(ForkStyle.PanelShape)) {
+            // Blurred artwork backdrop bleeding into the header (fork Phase 2).
+            if (imageModel != null || imageURL.isNotBlank()) {
+                AsyncImage(
+                    model = imageModel ?: imageURL,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .blur(48.dp),
+                    contentScale = ContentScale.Crop
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Black.copy(alpha = 0.25f),
+                                    ForkStyle.Violet.copy(alpha = 0.35f)
+                                )
+                            )
+                        )
+                )
+            }
             if (isCompact) {
                 Column(
                     modifier = Modifier
@@ -342,6 +385,7 @@ fun CollectionDetails(
                     }
                 }
             }
+          }
         }
     }
 }

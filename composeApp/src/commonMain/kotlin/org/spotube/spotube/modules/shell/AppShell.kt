@@ -23,7 +23,6 @@ import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.ScreensSlots
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -99,11 +98,14 @@ import org.spotube.spotube.modules.shell.player_queue.QueueSheet
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.spotube.millennium.composables.MillenniumSeparator
 import org.spotube.millennium.composables.MillenniumSnackbarHost
 import org.spotube.millennium.composables.MillenniumSnackbarHostState
 import org.spotube.millennium.theme.MillenniumTheme
 import org.spotube.spotube.core.ui.theming.appBackground
+import org.spotube.spotube.core.ui.theming.ForkStyle
+import org.spotube.spotube.core.ui.theming.forkAnimatedBackground
+import org.spotube.spotube.core.ui.theming.forkGlassPanel
+import androidx.compose.foundation.layout.Arrangement
 
 val LocalAppShellBottomInset = staticCompositionLocalOf { 0.dp }
 internal val LocalAppShellViewModel = staticCompositionLocalOf<AppShellViewModel?> { null }
@@ -230,23 +232,32 @@ fun AppShell(
         ) {
             if (useSidebar) {
                 Box(modifier = Modifier.fillMaxSize()) {
+                    // Fork Phase 1: violet-nebula backdrop, floating glass panels.
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .appBackground()
+                            .forkAnimatedBackground()
                     )
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        Row(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(ForkStyle.ShellPadding),
+                        verticalArrangement = Arrangement.spacedBy(ForkStyle.PanelGap)
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(ForkStyle.PanelGap)
+                        ) {
                             AppSidebar(
                                 navigator = navigator,
-                                navigationState = navigationState
-                            )
-                            MillenniumSeparator(
-                                modifier = Modifier.fillMaxHeight(),
-                                vertical = true
+                                navigationState = navigationState,
+                                modifier = Modifier.fillMaxHeight()
                             )
                             Box(
-                                modifier = Modifier.weight(1f).fillMaxHeight()
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .forkGlassPanel()
                             ) {
                                 content()
                             }
@@ -303,7 +314,7 @@ fun AppShell(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .appBackground()
+                            .forkAnimatedBackground()
                     )
                     CompactPlayerOverlay(
                         navigator = navigator,

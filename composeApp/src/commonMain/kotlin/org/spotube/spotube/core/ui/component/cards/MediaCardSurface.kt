@@ -3,6 +3,7 @@
  */
 package org.spotube.spotube.core.ui.component.cards
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -16,6 +17,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,6 +33,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.foundation.layout.width
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
@@ -40,6 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import org.spotube.millennium.theme.millenniumActionPointer
 import org.spotube.millennium.theme.millenniumSurface
+import org.spotube.spotube.core.ui.theming.ForkStyle
 
 /**
  * Interaction state is presentation-only; all navigation/playback stays in event callbacks.
@@ -77,16 +81,33 @@ internal fun MediaCardSurface(
     if (active != null) lit.state = active
     val hot = slot[lit.state]
     val highlight by animateFloatAsState(if (active != null) 1f else 0f, tween(hot.transitionMillis))
-    val scale by animateFloatAsState(if (active == AppState.Pressed) hot.scale else rest.scale, tween(rest.scaleMillis))
-    val shape = rest.shape
+    val pressScale by animateFloatAsState(if (active == AppState.Pressed) hot.scale else rest.scale, tween(rest.scaleMillis))
+    // Fork Phase 2: hover/focus lift + slight scale on top of the slot's press scale.
+    // Fork Phase 3: spring hover physics instead of a linear-feeling tween.
+    val hoverScale by animateFloatAsState(
+        if (active == AppState.Hovered || active == AppState.Focused) ForkStyle.CardHoverScale else 1f,
+        ForkStyle.HoverSpringFloat
+    )
+    val lift by animateDpAsState(
+        if (active == AppState.Hovered || active == AppState.Focused) ForkStyle.CardHoverLift else 0.dp,
+        ForkStyle.HoverSpringDp
+    )
+    val scale = pressScale * hoverScale
+    val shape = ForkStyle.CardShape
     Box(
         modifier.width(rest.width)
+            .offset(y = lift)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .millenniumSurface(
                 background = rest.background ?: Transparent,
                 shape = shape,
-                borderColor = lerp(rest.borderColor, hot.borderColor, highlight),
-                borderWidth = lerp(rest.borderWidth, hot.borderWidth, highlight),
+                // Accent ring while lit (blacklisted/error keeps the slot's red plate).
+                borderColor = if (isBlacklisted) {
+                    lerp(rest.borderColor, hot.borderColor, highlight)
+                } else {
+                    lerp(rest.borderColor, ForkStyle.Violet, highlight)
+                },
+                borderWidth = lerp(rest.borderWidth, ForkStyle.CardRingWidth, highlight),
                 innerGlowColor = lerp(rest.innerGlowColor, hot.innerGlowColor, highlight),
                 shadowElevation = lerp(rest.shadowElevation, hot.shadowElevation, highlight)
             )

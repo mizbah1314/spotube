@@ -23,6 +23,7 @@ import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.ContentSlots
 import org.spotube.spotube.core.ui.theming.engine.TrackRowProps
+import org.spotube.spotube.core.ui.theming.ForkStyle
 import org.spotube.spotube.core.ui.theming.appBackground
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.millennium.adaptive.WindowBreakpoints
@@ -30,6 +31,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,6 +98,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -682,7 +691,7 @@ private fun TrackListRow(
             ),
             selected = isSelected || isCurrentTrack,
             background = look.background,
-            selectedBackground = look.selectedBackground,
+            selectedBackground = if (isCurrentTrack) ForkStyle.PlayingRowBrush else look.selectedBackground,
             onClick = null,
             onRightClick = { point ->
                 contextMenuOffset = point
@@ -729,7 +738,10 @@ private fun TrackListRow(
                             } else {
                                 TextWithShimmer(
                                     text = index.toString(),
-                                    style = look.indexStyle,
+                                    style = look.indexStyle.copy(
+                                        color = ForkStyle.Violet,
+                                        fontWeight = FontWeight.Bold
+                                    ),
                                     textAlign = TextAlign.Center)
                             }
                         }
@@ -738,8 +750,8 @@ private fun TrackListRow(
 
                 Box(
                     modifier = Modifier
-                        .size(look.artworkSize)
-                        .clip(look.artworkShape)
+                        .size(maxOf(look.artworkSize, ForkStyle.TrackArtworkSize))
+                        .clip(ForkStyle.TrackArtworkShape)
                         .hoverable(interactionSource = artworkInteractionSource),
                     contentAlignment = Alignment.Center) {
                     AsyncImage(
@@ -801,6 +813,10 @@ private fun TrackListRow(
                                 } else {
                                     Modifier
                                 }))
+                }
+
+                if (isCurrentTrack && isCurrentTrackPlaying) {
+                    ForkEqualizerBars()
                 }
 
                 TextWithShimmer(
@@ -1076,5 +1092,38 @@ private fun TrackListPreview() {
             tracks = previewTracks(),
             hasMore = true,
             isLoadingNextPage = true)
+    }
+}
+
+/** Fork Phase 2: animated equalizer bars for the playing row (pure Compose, no new libs). */
+@Composable
+private fun ForkEqualizerBars(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "fork-equalizer")
+    val durations = listOf(420, 560, 340)
+    val fractions = durations.mapIndexed { i, duration ->
+        transition.animateFloat(
+            initialValue = 0.25f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = duration, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "fork-equalizer-bar-$i"
+        )
+    }
+    Row(
+        modifier = modifier.height(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        fractions.forEachIndexed { i, fraction ->
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height((16f * fraction.value).dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(if (i == 1) ForkStyle.Cyan else ForkStyle.Violet)
+            )
+        }
     }
 }

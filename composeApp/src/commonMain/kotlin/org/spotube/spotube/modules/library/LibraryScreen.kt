@@ -57,6 +57,7 @@ import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.spotube.getPlatform
 import org.spotube.spotube.isDesktop
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.theming.ForkGlassChip
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.modules.downloads.DownloadsScreen
 import org.spotube.spotube.modules.library.album.LibraryAlbumsScreen
@@ -206,10 +207,12 @@ private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(LibraryTab.entries) { tab ->
-            MillenniumButton(
-                onClick = { onTabSelected(tab) },
-                style = if (state.currentTab == tab) MillenniumButtonStyle.Primary else MillenniumButtonStyle.Secondary
-            ) { Text(stringResource(tab.titleResource)) }
+            // Fork Phase 3: glass filter chip (same tab state/callback).
+            ForkGlassChip(
+                label = stringResource(tab.titleResource),
+                selected = state.currentTab == tab,
+                onClick = { onTabSelected(tab) }
+            )
         }
     }
 }

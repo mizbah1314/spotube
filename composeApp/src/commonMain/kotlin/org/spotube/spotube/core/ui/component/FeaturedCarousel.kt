@@ -84,6 +84,7 @@ import org.spotube.spotube.core.remote.RemotePlaybackController
 import org.spotube.spotube.core.ui.coverflow.Coverflow
 import org.spotube.spotube.core.ui.coverflow.CoverflowParams
 import org.spotube.spotube.core.ui.coverflow.rememberCoverflowState
+import org.spotube.spotube.core.ui.theming.ForkStyle
 import org.spotube.spotube.core.ui.image.artworkModel
 import org.spotube.spotube.core.ui.image.asArtworkModel
 import org.spotube.spotube.resources.iconsax.Iconsax
@@ -124,7 +125,11 @@ private fun FeaturedCarouselContent(
         modifier = modifier
             .fillMaxWidth()
             .height(
-                if (isSmallScreen) look.compactHeight else look.height
+                if (isSmallScreen) {
+                    maxOf(look.compactHeight, ForkStyle.CarouselCompactHeight)
+                } else {
+                    maxOf(look.height, ForkStyle.CarouselHeight)
+                }
             ),
         contentAlignment = Alignment.Center) {
         Coverflow(
@@ -132,7 +137,7 @@ private fun FeaturedCarouselContent(
             params = CoverflowParams(
                 size = 1f,
                 offset = look.itemOffset,
-                angle = look.itemAngle,
+                angle = maxOf(look.itemAngle, ForkStyle.CarouselMinAngle),
                 shift = look.itemShift,
                 zoom = look.itemZoom,
                 mirror = false),

@@ -20,6 +20,7 @@ package org.spotube.spotube.core.ui.component.cards
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.spotube.spotube.core.ui.misc.TextWithShimmer
+import org.spotube.spotube.core.ui.theming.ForkStyle
+import androidx.compose.ui.graphics.Color
 import org.spotube.spotube.core.ui.misc.shimmerApply
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.User
@@ -61,7 +64,7 @@ fun AvatarCard(
     }
 
     val infoLook = AppComponents.slot(AppSlots.MediaCardInfo)[AppState.Default]
-    MediaCardSurface(modifier, onClick, isBlacklisted = isBlacklisted) {
+    MediaCardSurface(modifier, onClick, isBlacklisted = isBlacklisted) { highlighted ->
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -70,8 +73,7 @@ fun AvatarCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(CircleShape)
-                    .padding(12.dp),
+                    .padding(8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 MediaArtwork(
@@ -81,6 +83,11 @@ fun AvatarCard(
                         .fillMaxWidth()
                         .aspectRatio(1f)
                         .clip(CircleShape)
+                        .border(
+                            width = ForkStyle.CardRingWidth,
+                            color = if (highlighted) ForkStyle.Violet else Color.Transparent,
+                            shape = CircleShape
+                        )
                         .shimmerApply(),
                     shape = CircleShape,
                     placeholderIcon = Iconsax.User

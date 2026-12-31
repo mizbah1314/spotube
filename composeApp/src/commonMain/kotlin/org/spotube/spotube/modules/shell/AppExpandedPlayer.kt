@@ -18,11 +18,13 @@
 package org.spotube.spotube.modules.shell
 
 
+import org.spotube.spotube.core.ui.theming.ForkStyle
 import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.core.ui.theming.AppIcon
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +79,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -328,6 +337,27 @@ fun AppExpandedPlayer(
     }
 
     Box(modifier = modifier.fillMaxSize().appBackground()) {
+        // Fork Phase 3: full-screen blurred artwork backdrop under a violet scrim.
+        // Presentation only; coverModel is the artwork the player already shows.
+        if (coverModel != null) {
+            AsyncImage(
+                model = coverModel,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().blur(64.dp),
+                contentScale = ContentScale.Crop
+            )
+            Box(
+                modifier = Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        listOf(
+                            ForkStyle.Violet.copy(alpha = 0.35f),
+                            Color.Black.copy(alpha = 0.55f),
+                            Color.Black.copy(alpha = 0.75f)
+                        )
+                    )
+                )
+            )
+        }
         MillenniumModalBottomSheet(
             state = moreOptionsSheetState,
             modifier = Modifier.statusBarsPadding(),
@@ -498,20 +528,55 @@ fun AppExpandedPlayer(
                     .padding(art.padding),
                 contentAlignment = Alignment.Center
             ) {
+                // Fork Phase 3: circular artwork with a gradient progress ring.
+                // seekProgress is the same value the seek bar below renders (it follows
+                // playback and the user's scrub), so no extra state is introduced.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(art.widthFraction)
                         .aspectRatio(1f)
-                        .then(albumArtModifier)
-                        .clip(art.shape)
-                        .background(art.background)
+                        .then(albumArtModifier),
+                    contentAlignment = Alignment.Center
                 ) {
-                    AsyncImage(
-                        model = coverModel,
-                        contentDescription = playerUiState.title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val stroke = ForkStyle.ProgressRingWidth.toPx()
+                        val inset = stroke / 2f
+                        val arcSize = Size(size.width - stroke, size.height - stroke)
+                        drawArc(
+                            color = Color.White.copy(alpha = 0.18f),
+                            startAngle = -90f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            topLeft = Offset(inset, inset),
+                            size = arcSize,
+                            style = Stroke(width = stroke, cap = StrokeCap.Round)
+                        )
+                        drawArc(
+                            brush = Brush.sweepGradient(
+                                listOf(ForkStyle.Violet, ForkStyle.Cyan, ForkStyle.Violet)
+                            ),
+                            startAngle = -90f,
+                            sweepAngle = 360f * seekProgress.coerceIn(0f, 1f),
+                            useCenter = false,
+                            topLeft = Offset(inset, inset),
+                            size = arcSize,
+                            style = Stroke(width = stroke, cap = StrokeCap.Round)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(ForkStyle.ProgressRingInset)
+                            .clip(CircleShape)
+                            .background(art.background)
+                    ) {
+                        AsyncImage(
+                            model = coverModel,
+                            contentDescription = playerUiState.title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
                 }
             }
 

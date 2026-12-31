@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,11 +102,12 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.spotube.millennium.composables.MillenniumDropdownMenu
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.appBackground
+import org.spotube.spotube.core.ui.theming.ForkStyle
+import org.spotube.spotube.core.ui.theming.forkGlassPanel
 import org.spotube.spotube.core.audioplayer.crossfade.NowPlayingDisplay
 import org.spotube.spotube.modules.shell.output.AudioOutputButton
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
-import org.spotube.millennium.composables.MillenniumSeparator
 import org.spotube.millennium.composables.MillenniumSlider
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.player_go_to_album
@@ -214,11 +214,12 @@ fun AppLargePlayer(
     val transport = AppComponents.slot(PlayersSlots.LargePlayerTransport)[AppState.Default]
     val surfaceTint = root.tint
 
+    // Fork Phase 1: floating glass player bar (detached, rounded, violet border).
     Column(
         modifier = modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .forkGlassPanel(ForkStyle.PlayerShape)
     ) {
-        MillenniumSeparator(modifier = Modifier.fillMaxWidth())
         val playerBlurStyle = remember(root.blurRadius, surfaceTint) {
             HazeBlurStyle {
                 blurRadius(root.blurRadius)

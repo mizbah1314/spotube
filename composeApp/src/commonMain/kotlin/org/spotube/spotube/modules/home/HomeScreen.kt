@@ -97,6 +97,15 @@ import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.support_button_label
 import spotube.composeapp.generated.resources.devices_title
 import spotube.composeapp.generated.resources.home_title_browse
+import spotube.composeapp.generated.resources.home_greeting_morning
+import spotube.composeapp.generated.resources.home_greeting_afternoon
+import spotube.composeapp.generated.resources.home_greeting_evening
+import spotube.composeapp.generated.resources.home_greeting_night
+import spotube.composeapp.generated.resources.home_greeting_subtitle
+import org.spotube.spotube.core.ui.theming.ForkStyle
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import spotube.composeapp.generated.resources.jam_screen_title
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -306,19 +315,17 @@ private fun HomeContent(
             }
 
             is HomeScreenState.Data -> {
+                item {
+                    HomeHero(
+                        genres = state.genres,
+                        selectedGenreId = state.selectedGenreId,
+                        onGenreSelected = onGenreSelected
+                    )
+                }
+
                 if (state.featuredItems.isNotEmpty()) {
                     item {
                         FeaturedCarousel(items = state.featuredItems)
-                    }
-                }
-
-                if (state.genres.isNotEmpty()) {
-                    item {
-                        GenreTabs(
-                            genres = state.genres,
-                            selectedGenreId = state.selectedGenreId,
-                            onGenreSelected = onGenreSelected
-                        )
                     }
                 }
 
@@ -467,6 +474,56 @@ private fun GenreTabs(
             ) {
                 Text(genre.name)
             }
+        }
+    }
+}
+
+/**
+ * Fork Phase 2 hero: time-of-day greeting in the accent gradient, with the
+ * existing genre list reused as quick-pick chips (same state/callback, no
+ * ViewModel change).
+ */
+@Composable
+private fun HomeHero(
+    genres: List<MetadataBrowseGenre>,
+    selectedGenreId: String?,
+    onGenreSelected: (String) -> Unit
+) {
+    val hour = remember {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+    }
+    val greeting = stringResource(
+        when (hour) {
+            in 5..11 -> Res.string.home_greeting_morning
+            in 12..16 -> Res.string.home_greeting_afternoon
+            in 17..21 -> Res.string.home_greeting_evening
+            else -> Res.string.home_greeting_night
+        }
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = greeting,
+            style = AppTheme.typography.headlineLarge.copy(
+                brush = ForkStyle.AccentGradient,
+                fontWeight = FontWeight.ExtraBold
+            ),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        Text(
+            text = stringResource(Res.string.home_greeting_subtitle),
+            style = AppTheme.typography.bodyMedium,
+            color = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        if (genres.isNotEmpty()) {
+            GenreTabs(
+                genres = genres,
+                selectedGenreId = selectedGenreId,
+                onGenreSelected = onGenreSelected
+            )
         }
     }
 }

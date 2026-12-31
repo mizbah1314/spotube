@@ -46,6 +46,8 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.window.WindowPlacement
 import org.spotube.spotube.core.systemtray.SystemTrayService
 import org.spotube.spotube.core.ui.theming.isLightAppearance
+import org.spotube.spotube.core.ui.theming.ForkStyle
+import org.spotube.spotube.core.ui.theming.forkGlassPanel
 import org.spotube.spotube.modules.settings.SettingsProvider
 import org.spotube.spotube.resources.iconsax.FluentDismiss
 import org.spotube.spotube.resources.iconsax.FluentMaximize
@@ -79,6 +81,7 @@ actual fun ApplicationMainBar(
             .zIndex(1f)
             .windowDragArea(doubleClickAction = WindowDoubleClickAction.ToggleMaximize)
     ) {
+        // Fork Phase 1: floating pill top bar over the nebula backdrop.
         MillenniumTopAppBar(
             title = title,
             actions = {
@@ -93,9 +96,12 @@ actual fun ApplicationMainBar(
                 }
             },
             subtitle = subtitle,
-            background = if (transparent) SolidColor(Color.Transparent) else null,
-            separatorColor = if (transparent) Color.Transparent else null,
-            modifier = Modifier.fillMaxWidth()
+            background = SolidColor(Color.Transparent),
+            separatorColor = Color.Transparent,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .forkGlassPanel(ForkStyle.PillShape)
         )
         // Nucleus defaults LocalIsDarkTheme to true and LocalTitleBarStyle to its dark style,
         // which draws white caption glyphs. Follow the app's actual appearance so the Windows

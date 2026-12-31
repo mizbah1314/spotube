@@ -22,6 +22,8 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -74,7 +76,10 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.stackTransition(
 ): ContentTransform {
     if (isTabSwitch()) return fadeThrough()
 
-    val slide = tween<IntOffset>(TRANSITION_DURATION_MILLIS, easing = EmphasizedDecelerate)
+    // Fork Phase 3: spring slide (near-no-bounce) instead of a fixed tween; fades keep
+    // their tweens so alpha never overshoots. Same distances/direction logic as before.
+    val slide = spring<IntOffset>(
+        dampingRatio = 0.92f, stiffness = Spring.StiffnessMediumLow)
     val enter: EnterTransition
     val exit: ExitTransition
     if (forward) {

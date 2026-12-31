@@ -208,7 +208,8 @@ fun LyricsView(
 
     BoxWithConstraints(modifier) {
         val styles = remember(maxWidth, settings.sizePercent, textColor, density) {
-            val base = (maxWidth * 0.07f).coerceIn(30.dp, 56.dp) * (settings.sizePercent / 100f)
+            // Fork Phase 3: bigger synced lyrics (user size % still applies on top).
+            val base = (maxWidth * 0.078f).coerceIn(32.dp, 64.dp) * (settings.sizePercent / 100f)
             val fontSize = with(density) { base.toSp() }
             lyricsTextStyles(fontSize, textColor, with(density) { base.toPx() }, base)
         }
@@ -313,7 +314,8 @@ private fun lyricsTextStyles(fontSize: TextUnit, color: Color, emPx: Float, base
     main = TextStyle(
         fontSize = fontSize,
         lineHeight = 1.1818.em,
-        fontWeight = FontWeight.Bold,
+        // Fork Phase 3: extra-bold synced line.
+        fontWeight = FontWeight.ExtraBold,
         color = color
     ),
     background = TextStyle(

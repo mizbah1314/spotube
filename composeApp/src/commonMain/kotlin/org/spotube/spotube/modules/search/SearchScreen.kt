@@ -80,8 +80,6 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.millennium.composables.MillenniumAutocomplete
-import org.spotube.millennium.composables.MillenniumButton
-import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumListTile
 import org.spotube.millennium.composables.MillenniumMarqueeProgress
@@ -116,6 +114,7 @@ import org.spotube.spotube.core.ui.component.horizontalScrollbar
 import org.spotube.spotube.core.ui.component.verticalScrollbar
 import org.spotube.spotube.core.ui.misc.SkeletonTree
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.ForkGlassChip
 import org.spotube.spotube.getPlatform
 import org.spotube.spotube.isDesktop
 import org.spotube.spotube.modules.blacklist.BlacklistRepository
@@ -608,17 +607,12 @@ private fun SearchTabs(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         items(types) { type ->
-            val isSelected = selectedType == type
-            MillenniumButton(
-                onClick = { onTabSelected(type) },
-                style = if (isSelected) {
-                    MillenniumButtonStyle.Primary
-                } else {
-                    MillenniumButtonStyle.Secondary
-                }
-            ) {
-                Text(type.tabTitle())
-            }
+            // Fork Phase 3: glass filter chip (same tab state/callback).
+            ForkGlassChip(
+                label = type.tabTitle(),
+                selected = selectedType == type,
+                onClick = { onTabSelected(type) }
+            )
         }
     }
 }

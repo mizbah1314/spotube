@@ -47,21 +47,23 @@ object BuiltInThemes {
 }
 
 /**
- * "Modern": a neutral, flat look in the spirit of shadcn/ui's zinc palette. Solid surfaces, 1px hairline
- * borders, small radii, no gloss, no hover scaling; the primary action is the foreground colour. Icons are Lucide.
+ * Fork Phase 1: "Modern" is re-baked as the violet-nebula glass look (deep violet gradient
+ * backdrop, translucent glass panels, violet accent, big radii) so a fresh fork install
+ * already looks new with no theme package to install. Same parameters as upstream Modern
+ * (accent / radius / density), different defaults and palette. Icons are Lucide.
  */
 internal const val MODERN_JSON = """
 {
-  "schema": "1.3.0",
+  "schema": "1.4.0",
   "id": "modern",
   "name": "Modern",
   "version": "1.0.0",
   "author": "Spotube Team",
-  "description": "Neutral, flat and minimal.",
+  "description": "Violet nebula glass (Mizbah fork default).",
 
   "parameters": {
     "accent": {
-      "type": "enum", "label": "Accent color", "default": "zinc",
+      "type": "enum", "label": "Accent color", "default": "violet",
       "options": [
         { "value": "zinc",   "label": "Zinc",   "color": "#18181b" },
         { "value": "blue",   "label": "Blue",   "color": "#2563eb" },
@@ -71,9 +73,9 @@ internal const val MODERN_JSON = """
         { "value": "violet", "label": "Violet", "color": "#7c3aed" }
       ]
     },
-    "radius": { "type": "number", "label": "Corner radius", "default": 6, "min": 0, "max": 16, "step": 1 },
+    "radius": { "type": "number", "label": "Corner radius", "default": 16, "min": 0, "max": 16, "step": 1 },
     "density": {
-      "type": "enum", "label": "Density", "default": "comfortable",
+      "type": "enum", "label": "Density", "default": "spacious",
       "options": [
         { "value": "compact", "label": "Compact" },
         { "value": "comfortable", "label": "Comfortable" },
@@ -94,11 +96,11 @@ internal const val MODERN_JSON = """
     "rowH":  { "type": "number", "value": ["match", "{params.density}", { "compact": 44, "comfortable": 56, "spacious": 68 }] },
     "rowPadH": { "type": "number", "value": ["match", "{params.density}", { "compact": 10, "comfortable": 14, "spacious": 18 }] },
     "rowPadV": { "type": "number", "value": ["match", "{params.density}", { "compact": 6, "comfortable": 10, "spacious": 14 }] },
-    "bg":        { "type": "color", "value": { "light": "#ffffff", "dark": "#09090b" } },
-    "fg":        { "type": "color", "value": { "light": "#09090b", "dark": "#fafafa" } },
-    "muted":     { "type": "color", "value": { "light": "#f4f4f5", "dark": "#27272a" } },
-    "mutedFg":   { "type": "color", "value": { "light": "#71717a", "dark": "#a1a1aa" } },
-    "border":    { "type": "color", "value": { "light": "#e4e4e7", "dark": "#27272a" } },
+    "bg":        { "type": "color", "value": { "light": "#e9e4fb", "dark": "#0a0716" } },
+    "fg":        { "type": "color", "value": { "light": "#1e1445", "dark": "#f5f2ff" } },
+    "muted":     { "type": "color", "value": { "light": "#ddd6fe", "dark": "#251d4d" } },
+    "mutedFg":   { "type": "color", "value": { "light": "#5b4b8a", "dark": "#b3a6e8" } },
+    "border":    { "type": "color", "value": { "light": "#c9bdf0", "dark": "#453a7d" } },
     "primary":   { "type": "color", "value": ["match", "{params.accent}", {
       "zinc":   { "light": "#18181b", "dark": "#fafafa" },
       "blue":   { "light": "#2563eb", "dark": "#3b82f6" },
@@ -115,23 +117,38 @@ internal const val MODERN_JSON = """
     "destructive":   { "type": "color", "value": { "light": "#ef4444", "dark": "#7f1d1d" } },
     "destructiveFg": { "type": "color", "default": "#fafafa" },
     "destructiveHover": { "type": "color", "value": ["alpha", "{vars.destructive}", 0.9] },
-    "ring":      { "type": "color", "value": { "light": "#a1a1aa", "dark": "#d4d4d8" } },
-    "wash":      { "type": "color", "value": { "light": "#0000000a", "dark": "#ffffff12" } },
-    "shadow":    { "type": "color", "value": { "light": "#0000001a", "dark": "#00000080" } }
+    "ring":      { "type": "color", "value": { "light": "#7c3aed", "dark": "#a78bfa" } },
+    "wash":      { "type": "color", "value": { "light": "#6d4ae014", "dark": "#8b5cff1f" } },
+    "shadow":    { "type": "color", "value": { "light": "#0000001a", "dark": "#00000080" } },
+    "surface":   { "type": "color", "value": { "light": "#f6f2ff", "dark": "#171233" } },
+    "raised":    { "type": "color", "value": { "light": "#ffffff", "dark": "#251d4d" } },
+    "inset":     { "type": "color", "value": { "light": "#e2d9fa", "dark": "#100c24" } },
+    "glass":     { "type": "color", "value": { "light": "#ffffffb8", "dark": "#1d1740cc" } },
+    "glassStrong": { "type": "color", "value": { "light": "#ffffffe6", "dark": "#241b4de6" } },
+    "accentWash": { "type": "color", "value": { "light": "#7c3aed1f", "dark": "#8b5cff2e" } },
+    "secondary": { "type": "color", "value": { "light": "#2563eb", "dark": "#38bdf8" } }
   },
 
   "tokens": {
     "color": {
-      "background": "{vars.bg}", "surface": "{vars.bg}", "inset": "{vars.muted}",
-      "raised": { "light": "#ffffff", "dark": "#18181b" },
-      "text": "{vars.fg}", "muted": "{vars.mutedFg}", "border": "{vars.border}", "highlight": "{vars.none}",
-      "accent": "{vars.primary}", "accentTop": "{vars.primary}", "accentBottom": "{vars.primary}", "onAccent": "{vars.primaryFg}",
+      "background": "{vars.bg}", "surface": "{vars.surface}", "inset": "{vars.inset}",
+      "raised": "{vars.raised}",
+      "text": "{vars.fg}", "muted": "{vars.mutedFg}", "border": "{vars.border}", "highlight": "{vars.accentWash}",
+      "accent": "{vars.primary}", "accentTop": "{vars.secondary}", "accentBottom": "{vars.primary}", "onAccent": "{vars.primaryFg}",
       "success": { "light": "#16a34a", "dark": "#22c55e" }, "danger": { "light": "#dc2626", "dark": "#ef4444" },
       "scrim": "#00000080"
     },
     "shape": { "small": "{vars.rSm}", "medium": "{vars.r}", "large": "{vars.rLg}" },
     "interaction": { "lighting": false },
-    "surface": { "shadows": false, "glow": false }
+    "surface": { "shadows": false, "glow": false },
+    "app": {
+      "background": {
+        "light": ["radial", 0.15, 0, 1.25, ["#c4b5fd", 0], ["#e9e4fb", 0.5], ["#f6f2ff", 1]],
+        "dark": ["radial", 0.15, 0, 1.25, ["#4c1d95", 0], ["#1e1445", 0.45], ["#070512", 1]]
+      },
+      "panel": "{vars.glass}",
+      "bevel": "{vars.glassStrong}"
+    }
   },
 
   "defaults": { "shape": "{vars.r}", "innerGlowColor": "{vars.none}", "bottomRimColor": null },
@@ -425,7 +442,7 @@ internal const val MODERN_JSON = """
       "base": { "background": "{vars.bg}", "foreground": "{vars.fg}", "borderColor": "{vars.border}", "borderWidth": 1, "shape": "{vars.r}", "shadowElevation": 8, "shadowColor": "{vars.shadow}" }
     },
 
-    "topAppBar": { "base": { "background": "{vars.bg}", "separatorColor": "{vars.border}" } },
+    "topAppBar": { "base": { "background": "{vars.none}", "separatorColor": "{vars.none}" } },
 
     "bottomNavigationBar": {
       "variants": {
@@ -457,8 +474,9 @@ internal const val MODERN_JSON = """
       "variants": {
         "root": {
           "base": {
-            "background": "{vars.bg}", "foreground": "{vars.fg}", "shape": "rect", "borderWidth": 0, "shadowElevation": 0,
-            "overlayBrush": ["linear", 90, ["#00000000", 0], ["#00000000", 0.995], ["{vars.border}", 0.995], ["{vars.border}", 1]]
+            "background": { "light": ["linear", 180, "#ede9fecc", "#ddd6fe99"], "dark": ["linear", 180, "#241547d9", "#120c2acc"] },
+            "foreground": "{vars.fg}", "shape": "{vars.rXl}", "borderWidth": 0, "shadowElevation": 0,
+            "overlayBrush": "{vars.none}"
           }
         },
         "header": { "base": { "background": "{vars.none}", "dividerColor": "{vars.none}", "dividerWidth": 0, "dividerHighlightColor": "{vars.none}" } },
@@ -472,10 +490,10 @@ internal const val MODERN_JSON = """
         },
         "item": {
           "base": {
-            "background": "{vars.none}", "foreground": "{vars.fg}", "iconTint": "{vars.mutedFg}", "iconSize": 16, "shape": "{vars.r}", "borderWidth": 0, "borderColor": "{vars.none}",
+            "background": "{vars.none}", "foreground": "{vars.fg}", "iconTint": "{vars.mutedFg}", "iconSize": 18, "shape": "pill", "borderWidth": 0, "borderColor": "{vars.none}",
             "shadowElevation": 0, "innerGlowColor": "{vars.none}", "bottomRimColor": null, "orbColor": null, "overlayBrush": "{vars.none}",
             "hoverScale": 1, "pressedScale": 1, "hoverBackground": "{vars.muted}", "focusBackground": "{vars.muted}", "pressedBackground": "{vars.muted}",
-            "selectedBackground": "{vars.muted}", "selectedIndicatorColor": "{vars.none}", "selectedIndicatorBrush": "{vars.none}", "selectedIndicatorWidth": 0
+            "selectedBackground": ["linear", 90, "{vars.primary}", "{vars.secondary}"], "selectedIndicatorColor": "{vars.none}", "selectedIndicatorBrush": "{vars.none}", "selectedIndicatorWidth": 0
           },
           "states": {
             "hovered":  { "background": "{vars.muted}", "iconTint": "{vars.fg}" },
@@ -524,8 +542,10 @@ internal const val MODERN_JSON = """
 
     "largePlayer": {
       "variants": {
-        "artwork": { "base": { "shape": "{vars.r}", "background": "{vars.muted}" } },
-        "info": { "base": { "titleStyle": { "fontWeight": 500 } } }
+        "root": { "base": { "tint": { "light": "#ede9fedd", "dark": "#160f33d9" }, "blurRadius": 44 } },
+        "artwork": { "base": { "shape": "{vars.rLg}", "background": "{vars.muted}" } },
+        "info": { "base": { "titleStyle": { "fontWeight": 700, "fontSize": 16 }, "artistStyle": { "color": "{vars.mutedFg}" } } },
+        "transport": { "base": { "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}" } }
       }
     },
 

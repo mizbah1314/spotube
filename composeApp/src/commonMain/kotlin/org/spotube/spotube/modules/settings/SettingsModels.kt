@@ -55,7 +55,9 @@ data class UserSettings(
      * Selected theme: `builtin:millennium` (the plain Millennium look, whose accent is [palette]), `builtin:modern`, or the
      * id of an installed theme package. Null and the older `builtin:blue/orange/lime` values mean Millennium.
      */
-    val selectedThemeId: String? = null,
+    // Fork Phase 1: fresh installs start on the baked-in violet-glass Modern theme.
+    // Existing installs keep whatever theme they already selected.
+    val selectedThemeId: String? = "builtin:modern",
     /** The user's values for each theme's parameters, keyed `"<themeId>.<parameter>"`; absent means the theme's default. */
     val themeParameters: Map<String, String> = emptyMap(),
 

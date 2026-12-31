@@ -52,7 +52,8 @@ class AppShellViewModel : ViewModel() {
     val bottomBarHeight = 80.dp
     // The background bleed overlaps the bottom bar and is not part of the peek height.
     val floatingPlayerHeight = FloatingPlayerContentHeight
-    val largePlayerInset = 100.dp
+    // Fork Phase 1: + shell padding (12) and panel gap (12) around the floating player.
+    val largePlayerInset = 124.dp
     val floatingPlayerDismissProgress = 0.7f
     val expandedPlayerVisibilityThreshold = 0.001f
 

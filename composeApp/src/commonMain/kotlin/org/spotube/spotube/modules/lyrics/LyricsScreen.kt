@@ -72,6 +72,7 @@ import org.spotube.millennium.theme.millenniumSurface
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.ForkStyle
 import org.spotube.spotube.core.ui.theming.appPanelBrush
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxArrowDown4
@@ -352,7 +353,9 @@ private fun CoverBackground(url: String, base: Color, modifier: Modifier = Modif
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    0f to base.copy(alpha = 0.45f),
+                    // Fork Phase 3: violet-nebula tint over the blurred cover.
+                    0f to ForkStyle.Violet.copy(alpha = 0.30f),
+                    0.35f to base.copy(alpha = 0.45f),
                     0.5f to base.copy(alpha = 0.55f),
                     1f to base.copy(alpha = 0.8f)
                 )
